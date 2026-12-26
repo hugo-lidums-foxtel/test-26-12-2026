@@ -5,7 +5,9 @@ A static web page for building BINGE emails and copying the finished HTML into B
 ## Files
 - `index.html`: the page. Loads the scripts below in this order.
 - `js/blocks.js`: every header, hero and row, as email HTML with Liquid. Most design changes happen here.
-- `js/app.js`: state, controls, preview, title picker, saved designs, and `build()`, which puts the email together.
+- `js/email.js`: the email itself. Templates, `build()`, which writes the Liquid HTML, the preview, and `canon()` and `tidy()` for saved designs. It never touches the page.
+- `js/canvas.js`: the live email in the middle of the editor. Updates only the blocks that changed, and handles typing in the email.
+- `js/app.js`: the editor. Sections, settings, galleries, title picker, undo and saved designs.
 - `js/storage.js`: keeps saved designs in the browser (localStorage). Nothing is sent to a server.
 - `js/samples.js`: sample shows for previewing automatic rows, and the list of images.
 - `js/liquid.js`: the LiquidJS library, used for the preview. Do not edit.
@@ -17,15 +19,22 @@ A static web page for building BINGE emails and copying the finished HTML into B
 
 ## Adding a block
 - Header or hero: add an entry to `headers` or `heroes` in `js/blocks.js`, add its picture to `img/thumbs/`, and list that picture in `IMG` in `js/samples.js`.
-- Row: add an entry to `rows` in `js/blocks.js` and an icon to `ICON` in `js/app.js`.
+- Every hero also needs an entry in `PAIR` in `js/blocks.js`: where its logo goes, which logo styles stay readable on it, and which header bars suit it.
+- Row: add an entry to `rows` in `js/blocks.js` and an icon to `ICON` in `js/email.js`.
 - IDs are permanent. Saved designs refer to them, so never rename or reuse one. Codes look like HERO-11, ROW-04, HEAD-02.
-- If you change the shape of saved state, update `canon()` and `tidy()` in `js/app.js` so older designs still open.
+- If you change the shape of saved state, update `canon()` and `tidy()` in `js/email.js` so older designs still open.
+
+## Editor
+- An email shows one BINGE logo at the top: on the hero (the default) or in a bar above it, never both.
+- `build(design, true)` marks blocks with `<!--@key-->` and editable text with `data-e`. Those marks are for the canvas only and must never reach the copied HTML.
+- After changing any `js` or `css` file, raise the `?v=` number in `index.html` so browsers fetch the new one.
 
 ## Email rules
 - The output must work in Gmail, Apple Mail and Outlook: tables for layout, styles written inline, images with `alt` text, and an Outlook fallback wherever a background image is used.
 - Everything is 700px wide on desktop and stacks at 720px and below. Check both every time.
 - Keep the email under 102 KB, which is where Gmail cuts it off. The builder shows the size.
 - The copied HTML runs in Braze Liquid. Use only basic filters (`split`, `slice`, `append`, `times`, `divided_by`, `floor`, `date`). Round after dividing, because LiquidJS and Braze divide differently.
+- Every link to BINGE (shows, movies, logos, buttons) needs `universal="true"` on its `<a>` tag, so it opens the app on phones when Braze sends through SendGrid. In `js/blocks.js`, use `APP`. Custom button links get it only when the address is on binge.com.au. Never add it to Help, Notification preferences, Unsubscribe or links to other sites.
 - Never remove the unsubscribe or notification preferences links.
 
 ## Design rules

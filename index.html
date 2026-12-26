@@ -5,57 +5,76 @@
 <title>BINGE email builder</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/builder.css">
+<link rel="stylesheet" href="css/builder.css?v=2">
 </head>
-<body>
-<header>
-  <img src="img/logo_white.png" alt="BINGE" width="92" height="20">
-  <h1>Email builder</h1>
-  <button id="undo" disabled>Undo</button>
-  <button id="save">Save</button>
-  <button id="copy">Copy HTML</button>
-</header>
-<main id="panel">
- <div class="seg" id="pane" role="group" aria-label="Panel"><button data-v="edit">This email</button><button data-v="saved" id="savedTab">Saved designs</button></div>
- <div id="saved" hidden>
-  <section><button class="add" id="fresh" style="margin-top:0">New email</button><p class="hint" id="listMsg">Loading saved designs</p><div id="list"></div></section>
- </div>
- <div id="edit">
-  <section id="design"><label class="f" style="margin-top:0">Email name<input id="dname" maxlength="80" autocomplete="off" placeholder="Such as Weekly For You, 5 Jan"></label>
-    <p class="hint" id="dstate" role="status"></p><div class="chips" id="dacts"></div>
-    <div id="notes" hidden><ul id="nlist"></ul><form id="nform"><input id="note" maxlength="600" autocomplete="off" aria-label="Add a note" placeholder="Add a note"><button>Add</button></form></div>
-  </section>
-  <section><h2>Start from</h2><div class="chips" id="presets"></div></section>
-  <section><h2>Header</h2><div id="headers"></div><div id="hdrc"></div></section>
-  <section><h2>Hero</h2><div id="heroes"></div>
-    <label class="f">Filled by<select id="hsrc"></select></label>
-    <div id="heroc"></div>
-  </section>
-  <section><h2>Rows</h2><div id="rows"></div><div class="adds"><button class="add" id="add">Add titles</button><button class="add" id="addb">Add a button</button></div><p class="hint" id="full" hidden>8 rows is the most.</p></section>
-  <section><h2>Below the hero</h2><div class="seg" id="theme" role="group" aria-label="Background below the hero"><button data-v="dark">Dark</button><button data-v="light">White</button></div><p class="hint" id="themeHint"></p></section>
-  <details><summary>Braze settings</summary>
-    <label class="f">Campaign name for links<input id="camp" data-f="camp" maxlength="60" autocomplete="off" spellcheck="false"></label>
-    <label class="f">Catalog name<input id="cat" data-f="cat" maxlength="100" autocomplete="off" spellcheck="false"></label>
-  </details>
- </div>
-</main>
-<dialog id="find" aria-labelledby="findT"><div class="ftop"><div class="fh"><h2 id="findT"></h2><button class="ic" id="findX" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><input id="findQ" type="search" autocomplete="off" spellcheck="false" placeholder="Search BINGE" aria-label="Search BINGE"><div class="fbar"><div class="seg" id="findK" role="group" aria-label="Show"><button data-v="all" aria-pressed="true">All</button><button data-v="Show" aria-pressed="false">Shows</button><button data-v="Movie" aria-pressed="false">Movies</button></div><p id="findM" role="status"></p></div></div><div id="findR"></div></dialog>
-<dialog id="ask"><h2 id="askT"></h2><p id="askP"></p><textarea id="askN" maxlength="600" aria-label="Your note" hidden></textarea><div class="chips" id="askB"></div></dialog>
-<div class="seg" id="tabs" role="group" aria-label="View"><button data-v="build">Edit</button><button data-v="preview">Preview</button></div>
-<section id="stage" aria-label="Preview">
-  <div id="bar">
-    <div class="seg" id="device" role="group" aria-label="Show"><button data-v="desktop">Desktop</button><button data-v="mobile">Mobile</button><button data-v="code">Code</button></div>
-    <select id="who" aria-label="Preview as"><option value="full">Hugo, with recommendations</option><option value="noname">No first name</option><option value="norecs">No recommendations yet</option></select>
+<body data-tab="canvas">
+<h1 class="sr">BINGE email builder</h1>
+
+<header id="top">
+  <div class="left">
+    <img class="mark" src="img/logo.png" alt="BINGE" width="44">
+    <button class="btn quiet" id="library" title="Templates and saved designs"></button>
+    <span class="rule"></span>
+    <input id="dname" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Email name" placeholder="Untitled email">
+    <span id="dstate" role="status"></span>
   </div>
-  <div id="fit"><iframe id="view" title="Email preview"></iframe></div>
-  <pre id="code" tabindex="0" hidden></pre>
-  <p id="status" role="status">Loading the preview</p>
-</section>
-<script src="js/blocks.js"></script>
-<script src="js/samples.js"></script>
-<script src="js/storage.js"></script>
-<script src="js/liquid.js"></script>
-<script src="js/app.js"></script>
+  <div class="mid">
+    <div class="seg" id="device" role="group" aria-label="Preview size"></div>
+    <select id="who" aria-label="Preview as"><option value="full">As Hugo</option><option value="noname">No first name</option><option value="norecs">No recommendations yet</option></select>
+  </div>
+  <div class="right">
+    <button class="btn quiet icon" id="undo" aria-label="Undo" title="Undo (⌘Z)" disabled></button>
+    <button class="btn quiet icon" id="redo" aria-label="Redo" title="Redo (⇧⌘Z)" disabled></button>
+    <button class="btn quiet icon" id="code" aria-label="View HTML" title="View HTML"></button>
+    <button class="btn" id="save" title="Save (⌘S)">Save</button>
+    <button class="btn main" id="copy">Copy HTML</button>
+  </div>
+</header>
+
+<nav id="outline" aria-label="Email sections">
+  <h2>Sections</h2>
+  <ol id="layers"></ol>
+  <button class="btn wide" id="add"></button>
+  <div class="foot">
+    <div class="lbl">Email background</div>
+    <div class="seg wide" id="theme" role="group" aria-label="Email background"><button data-v="dark">Dark</button><button data-v="light">White</button></div>
+    <p class="hint" id="themeHint"></p>
+    <button class="link" id="settings">Braze settings</button>
+  </div>
+</nav>
+
+<main id="canvas" tabindex="-1" aria-label="Email preview">
+  <div id="boards"></div>
+</main>
+<div id="notice" role="status"></div>
+
+<aside id="side" aria-label="Settings"></aside>
+
+<div class="seg" id="tabs" role="group" aria-label="View"><button data-v="outline">Sections</button><button data-v="canvas">Email</button><button data-v="side">Settings</button></div>
+
+<div id="adder" popover role="group" aria-label="Add a section"></div>
+
+<dialog id="lib" class="big" aria-labelledby="libT"></dialog>
+<dialog id="gallery" class="big" aria-labelledby="galT"></dialog>
+<dialog id="source" class="big" aria-labelledby="srcT"><div class="dh"><h2 id="srcT">Email HTML</h2><button class="btn main" id="copy2">Copy HTML</button><button class="btn quiet icon" data-close aria-label="Close"></button></div><pre id="html" tabindex="0"></pre></dialog>
+<dialog id="find" class="big" aria-labelledby="findT">
+  <div class="dh"><h2 id="findT"></h2><button class="btn quiet icon" data-close aria-label="Close"></button></div>
+  <div id="frames"></div>
+  <div class="ftools"><input id="findQ" type="search" autocomplete="off" spellcheck="false" placeholder="Search BINGE" aria-label="Search BINGE"><div class="seg" id="findK" role="group" aria-label="Show"><button data-v="all" aria-pressed="true">All</button><button data-v="Show" aria-pressed="false">Shows</button><button data-v="Movie" aria-pressed="false">Movies</button></div></div>
+  <p id="findM" role="status"></p>
+  <div id="findR"></div>
+</dialog>
+<dialog id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p><div class="acts" id="askB"></div></dialog>
+<div id="toast" role="status" popover="manual"></div>
+
+<script src="js/blocks.js?v=3"></script>
+<script src="js/samples.js?v=2"></script>
+<script src="js/storage.js?v=2"></script>
+<script src="js/liquid.js?v=2"></script>
+<script src="js/email.js?v=3"></script>
+<script src="js/canvas.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>
