@@ -68,7 +68,7 @@ const wordy=r=>!!(r.title?.trim()||r.body?.trim()||r.btn);        // a text sect
 function build(st,show){                                          // show = the editor's canvas: marks each block and each piece of text you can click
   const ed=(k,x)=>show&&x?`<span data-e="${k}">${x}</span>`:x, mark=k=>show?`<!--@${k}-->`:'';
   const hint=(k,x,ph)=>x?ed(k,x):show?`<span data-e="${k}" data-ph style="opacity:.55;">${ph}</span>`:'';
-  const h=heroOf(st.hero), n=heroN(st), light=opt.theme(st)==='light', t=light?B.LIGHT:B.DARK, used=new Set(), cat=clean(st.cat,'catalog'), css=new Set();
+  const h=heroOf(st.hero), n=heroN(st), light=opt.theme(st)==='light', t=light?B.LIGHT:B.DARK, used=new Set(), cat=clean(st.cat,'catalog'), css=new Set(), fx=new Map();
   const need=k=>{if(k&&k!=='mine')used.add(SRC[k].list);if(SRC[k]?.back)used.add(SRC[k].back)};
   const mine=[...(st.hsrc==='mine'?slots(st.picks,n):[]),...st.rows.flatMap(r=>r.src==='mine'?slots(r.picks,nOf(r)):[])].filter(Boolean);
   const skip=x=>mine.length?x.replaceAll('{%- unless used contains idkey -%}',"{%- assign aid = item.deep_link | append: '' | split: '/' | last -%}{%- unless used contains idkey or picked contains aid -%}"):x;
@@ -93,20 +93,20 @@ function build(st,show){                                          // show = the 
     if(s.back)rowSel+=loop(s.back,`n < ${L.n}`,rec)+'\n';}
     rowSel+=`${O}- assign ${v} = ${v}_str | split: '^^' -${E}\n`;
     const x=ed('r'+r.id+'.title',text(r.title)||SRC[r.src].title), tt=r.src==='for_you'?`${O} if ${v}_ok ${E}${x}${O} else ${E}More people are watching${O} endif ${E}`:x, z=opt.rs(r);
-    const head=r.on===false?'':B.sized({css},tt,z,{tag:'h2',w:z>=28?800:700,c:t.ink,st:'padding-bottom:16px;'});
+    const head=r.on===false?'':B.sized({css},tt,z,{tag:'h2',w:z>=28?800:700,c:t.ink,bot:16});
     rowHtml+=`${mark('r'+r.id)}<!-- ROW ${i+1}: ${L.name} -->\n${B.section(v,head,L.html(v,Object.fromEntries(on.map(k=>[k,1])),t,{css}),{t})}\n`;
   });
   const hd=headOf(st.hdr.id), hx=ed('hdr.text',text(st.hdr.text));
   const top=hd.html?`${mark('logo')}<!-- HEADER ${hd.id}: ${hd.name} -->\n${hd.html({css,on:st.hdr.on,text:hx,size:opt.hz(st)})}\n`:'';
   const hl=opt.hl(st)?ed('hline',text(st.hline)||text(h.headline)):'';
-  const c={css,hl:hl&&personal&&!h.text?`${O} if personal ${E}${hl}${O} else ${E}Most watched this week${O} endif ${E}`:hl,hs:opt.hs(st),ts:opt.ts(st),logo:opt.logo(st),mark:opt.mark(st),sh:Object.fromEntries(opt.show(st).map(k=>[k,1])),t,bg:opt.bg(st)};
+  const c={css,fx,hl:hl&&personal&&!h.text?`${O} if personal ${E}${hl}${O} else ${E}Most watched this week${O} endif ${E}`:hl,hs:opt.hs(st),ts:opt.ts(st),logo:opt.logo(st),mark:opt.mark(st),sh:Object.fromEntries(opt.show(st).map(k=>[k,1])),t,bg:opt.bg(st)};
   if(h.text){const own=n>0&&!st.hlink?.trim(),to={link:st.hlink};       // the button opens the title when there is one, unless it has its own link
     Object.assign(c,{align:st.align==='center'?'center':'left',art:n>0,body:hint('body',lines(st.body),'Add a message'),btn:st.hbtn===false?null:own?{label:'{{ cta }}',href:'{{ link }}'}:{label:ed('hcta',text(st.hcta)||'Explore BINGE'),href:show?'#':hrefOf(to),app:opensApp(to)}})}
   let heroHtml=h.html(c).replaceAll('@@H@@','');
   if(show){const own=st.hsrc==='mine'&&st.picks[0];heroHtml=heroHtml.replaceAll('>{{ cta }}</a>',`>${ed('hcta','{{ cta }}')}</a>`);
     if(own)for(const k of ['promo','syn'])heroHtml=heroHtml.replaceAll(`>{{ ${k} }}</p>`,`>${ed('p.'+k,`{{ ${k} }}`)}</p>`)}
   const body=`${top}${mark('hero')}<!-- HERO-${h.id}: ${h.name} -->\n${heroHtml}\n${rowHtml}${mark('foot')}<!-- FOOTER -->\n${B.footer(t).replace('@@CLASS@@',shown.has('cls')?' Classifications shown are Australian classifications.':'')}`;
-  const page=B.page(css,body,preview1(st),t.bg);
+  const page=B.page(css,fx,body,preview1(st),t.bg);
   const logos=Object.entries(B.logos).filter(([k])=>page.includes('{{ '+k+' }}')).map(([k,u])=>`${O} assign ${k} = '${u}' ${E}`).join('\n');
   return skip(`${O} comment ${E} ================= SETTINGS ================= ${O} endcomment ${E}
 ${logos}
@@ -124,14 +124,14 @@ ${n?`${O} comment ${E} HERO: ${n} from ${hs.note} ${O} endcomment ${E}
 ${pick}${O} if n < ${n} ${E}${O} abort_message('Not enough titles for the hero') ${E}${O} endif ${E}
 ${O} assign pool = pool_str | split: '^^' ${E}
 ${B.unpack(n)}`:`${O} comment ${E} HERO: text only ${O} endcomment ${E}
-`}${n&&st.hcta.trim()?`${O} capture cta ${E}${text(st.hcta)}${O} endcapture ${E}\n`:''}${/\{\{ (line_dark|line_light|band|band_ink|deep) \}\}/.test(page)?`${O} comment ${E} colours worked out from the show colour ${O} endcomment ${E}\n${B.colours}`:''}${rowSel}
+`}${n&&st.hcta.trim()?`${O} capture cta ${E}${text(st.hcta)}${O} endcapture ${E}\n`:''}${/\{\{ (line_dark|line_light|band|band_ink|deep|soft) \}\}/.test(page)?`${O} comment ${E} colours worked out from the show colour ${O} endcomment ${E}\n${B.colours}`:''}${rowSel}
 ${page}`);
 }
 
 /* ---- preview the same HTML with sample shows ---- */
 const engine=new liquidjs.Liquid({jsTruthy:false});
 const pickList=k=>S.lists[k].map(i=>({kids:'',title_leaves:'',synopsis_long:'',...S.titles[i]}));
-const LOCAL={logo:IMG['logo.png'],logo_white:IMG['logo_white.png'],logo_gradient:IMG['logo_gradient.png'],binge_gradient:IMG['binge_gradient.jpg']};
+const LOCAL={logo:IMG['logo.png'],logo_white:IMG['logo_white.png'],logo_gradient:IMG['logo_gradient.png'],binge_gradient:IMG['binge_gradient.jpg'],soft_fade:IMG['soft_fade.png'],soft_glow:IMG['soft_glow.png']};
 async function preview(st,person='full'){                         // the finished page as one person would get it
   let t=build(st,true).replace(/\{% abort_message\(.*?\) %\}/g,'').replace(/\{\{product_recommendation\.\$\{(\w+)\}\}\}/g,'$1')
     .replace(/\{% catalog_selection_items \S+ (\w+) %\}/g,'{% assign items = $1 %}')

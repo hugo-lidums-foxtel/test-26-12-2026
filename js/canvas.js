@@ -35,8 +35,8 @@ return class{
     this.patch(new DOMParser().parseFromString(page,'text/html'));this.measure();
   }
   patch(nd){
-    const d=this.doc,a=d.querySelector('style:not(#ed)'),b=nd.querySelector('style');
-    if(a.textContent!==b.textContent)a.textContent=b.textContent;
+    const d=this.doc,a=[...d.querySelectorAll('style:not(#ed)')],b=[...nd.querySelectorAll('style')];   // phone styles, then gradients if the hero has any
+    b.forEach((y,i)=>{if(!a[i]){const x=d.createElement('style');x.textContent=y.textContent;d.head.insertBefore(x,d.getElementById('ed'))}else if(a[i].textContent!==y.textContent)a[i].textContent=y.textContent});a.slice(b.length).forEach(x=>x.remove());
     for(const s of ['body','body>table','body>table>tbody>tr>td','.container']){const x=d.querySelector(s),y=nd.querySelector(s);for(const n of ['style','bgcolor'])if(y.hasAttribute(n)&&x.getAttribute(n)!==y.getAttribute(n))x.setAttribute(n,y.getAttribute(n))}
     const tb=body(d),was=groups(tb),now=groups(body(nd)),sig=new Map(),out=[];
     const next=new Map([...now].map(([k,ns])=>[k,print(ns)])), busy=k=>was.get(k)?.some(n=>n.querySelector?.('[contenteditable]')), keep=k=>was.has(k)&&(this.sig.get(k)===next.get(k)||busy(k));

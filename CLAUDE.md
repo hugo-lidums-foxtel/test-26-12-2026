@@ -37,7 +37,18 @@ A static web page for building BINGE emails and copying the finished HTML into B
 
 ## Email rules
 - The output must work in Gmail, Apple Mail and Outlook: tables for layout, styles written inline, images with `alt` text, and an Outlook fallback wherever a background image is used.
-- Everything is 700px wide on desktop and stacks at 720px and below. Check both every time.
+- **Phones come first.** Inline styles are the phone layout, and `wide(c, selector, css)` adds what changes above 720px. Never do it the other way round: the Gmail app with a non-Google account, Gmail in a phone browser and Samsung Mail with an Outlook account ignore the `<style>` block, so they show whatever is inline.
+- Put things side by side with `cols()`, which stacks on a phone. Never stack table cells with `display:block`, because some versions of the Outlook phone app ignore it. Use `swap(phone, desktop, word)` only when the artwork itself differs, and `deskOnly()` for text that phones leave out.
+- Never set a `width` attribute above 320 outside `mso()`. Samsung Mail zooms the whole email out to fit it. `img()` handles this.
+- Classic Outlook on Windows draws emails with Word. It ignores padding on anything except a table cell, margins on tables, `max-width`, background images and rounded corners. In `js/blocks.js`, space text with `P(..., {top, bot})`, and use `box()` for padding, `gap()` for space, `cap()` for a maximum width and `btn()` for buttons. Never rely on padding on a `<div>`, `<p>` or `<a>` there. When a cell's padding differs on a phone, `gut()` and `pads(phone, desktop)` give Outlook the desktop one. From `wide()`, it only picks up text size, line height and alignment.
+- CSS gradients do not work in any version of Outlook, and Gmail on Android breaks them when they are inline. Add them with `c.fx.set(class, [desktop, phone])`, which puts them in their own `<style>` block, and set a solid background colour inline.
+- Write every background picture with `back()`, never by hand. Gmail with a non-Google account, or in a phone browser, ignores `background-size` and only reads the size inside `background`. Yahoo does the opposite. `back()` writes both.
+- The fade on Full image and the glows on Spotlight and Show colour wash are drawn by code until `soft_fade` and `soft_glow` in `logos` (`js/blocks.js`) have links. With links they become see-through pictures (`img/soft_fade.png`, `img/soft_glow.png`), which newer Outlooks can show.
+- Pictures used in emails are hosted in the Braze media library. Never link an email to a picture on this site: GitHub Pages isn't meant for it, and its address has a person's name in it.
+- Never put text over a photo. A fade is decoration, not what makes text readable.
+- Image `width` plus its cell's padding must fit the column. Classic Outlook widens the whole email if it doesn't.
+- `mso()` is for classic Outlook only and `notMso()` is for everything else. Conditional comments can't nest, so each one flattens whatever it wraps. Always use the helpers, never hand-written comments.
+- Everything is at most 700px wide, with the phone layout at 720px and below. Check both every time, and check the phone layout with the `<style>` blocks deleted: it should look the same, apart from gradients.
 - Keep the email under 102 KB, which is where Gmail cuts it off. The builder shows the size.
 - The copied HTML runs in Braze Liquid. Use only basic filters (`split`, `slice`, `append`, `times`, `divided_by`, `floor`, `date`). Round after dividing, because LiquidJS and Braze divide differently.
 - Every link to BINGE (shows, movies, logos, buttons) needs `universal="true"` on its `<a>` tag, so it opens the app on phones when Braze sends through SendGrid. In `js/blocks.js`, use `APP`. Custom button links get it only when the address is on binge.com.au. Never add it to Help, Notification preferences, Unsubscribe or links to other sites.
@@ -55,6 +66,6 @@ A static web page for building BINGE emails and copying the finished HTML into B
 Never commit customer data, catalog exports, API keys, passwords or internal documents.
 
 ## Before pushing
-1. Open the builder and try the change on desktop and mobile, with a real title picked.
+1. Open the builder and try the change on desktop and mobile, with a real title picked. The preview is a browser, so it cannot show Outlook problems: for any change to `js/blocks.js`, also check Outlook and Gmail with Inbox Vision in Braze.
 2. Check the browser console for errors.
 3. Show the person what changed and get their OK before pushing to `main`.

@@ -401,6 +401,8 @@ const IMG={
  "logo_white.png": "img/logo_white.png",
  "logo_gradient.png": "img/logo_gradient.png",
  "binge_gradient.jpg": "img/binge_gradient.jpg",
+ "soft_fade.png": "img/soft_fade.png",
+ "soft_glow.png": "img/soft_glow.png",
  "head_01.jpg": "img/thumbs/head_01.jpg",
  "head_02.jpg": "img/thumbs/head_02.jpg",
  "head_03.jpg": "img/thumbs/head_03.jpg",
