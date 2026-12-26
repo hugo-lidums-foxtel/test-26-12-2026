@@ -301,6 +301,6 @@ ${[['r',12],['g',22],['b',28]].map(([k,v])=>`{%- assign ${k}3 = ${k}2 | times: 4
 `;
 const A='https://braze-images.com/appboy/communication/assets/image_assets/images/';
 const logos={logo:A+'6ae954a3281f1000858ed725/original.png?1793676450',logo_white:A+'6b2c787826f353008cde39e0/original.png?1798076536',logo_gradient:A+'6b2c7877d10105008abbb855/original.png?1798076535',binge_gradient:A+'6b2bd34ffdd9b6008a7de7bb/original.png?1798034255',
-  soft_fade:'',soft_glow:''};
+  soft_fade:A+'6b2fd7e9f06d2f0088276b84/original.png?1798297576',soft_glow:A+'6b2fd7e888259f008805bef5/original.png?1798297576'};
 return {headers,heroes,rows,DARK,LIGHT,INK,LOOKS,TEXTLOOKS,textRow,HOME,sized,lh,small,P,section,longBtn,footer,page,loop,heroRecord,rowRecord,unpack,colours,logos};
 })();
