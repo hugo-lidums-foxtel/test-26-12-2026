@@ -1,7 +1,7 @@
 // One live email on the canvas. It updates only the blocks that changed, so the page never flashes, and reports what was clicked.
 window.Board=(()=>{
 const CSS=`html{overflow:hidden}a{cursor:default}[data-e]{cursor:text;border-radius:3px;transition:box-shadow .12s}[data-e]:hover{box-shadow:0 0 0 3px rgba(79,123,255,.55)}
-[data-e][contenteditable]{outline:none;box-shadow:0 0 0 3px #4f7bff!important;min-width:1ch;display:inline-block;cursor:text;user-select:text}
+[data-e][contenteditable]{outline:none;box-shadow:0 0 0 3px #4f7bff!important;min-width:1ch;min-height:1.2em;display:inline-block;cursor:text;user-select:text}
 a[href*="#slot-"]{cursor:pointer;position:relative}
 a[href*="#slot-"]:is(.peek,:has(img)):hover::after{content:"Change title";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:99px;background:#fff;color:#0c161c;font:600 13px/18px Figtree,"Helvetica Neue",Arial,sans-serif;letter-spacing:0;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 a[href*="#slot-"]:has(img[src^="data:"])::after{display:none}a[href*="#slot-"]:hover img[src^="data:"]{filter:brightness(1.25)}`;
@@ -68,15 +68,15 @@ return class{
     d.addEventListener('keydown',e=>this.on.key(e));
     d.addEventListener('click',e=>{e.preventDefault();const t=e.target.closest?.('[contenteditable]');if(t)return;this.on.click(this,this.keyOf(e.target),e.target.closest?.('[data-e]'),(e.target.closest?.('a[href*="#slot-"]')?.getAttribute('href').match(/#slot-(\w+-\d+)/)||[])[1],e)});
   }
-  edit(el,raw,max,e,{input,done}){                                 // type straight into the email
-    const d=this.doc,was=el.innerHTML;el.textContent=raw;
+  edit(el,raw,max,e,{input,done,many}){                                 // type straight into the email
+    const d=this.doc;el.textContent=raw;el.style.opacity='';el.style.whiteSpace=many?'pre-wrap':'';
     el.contentEditable='plaintext-only';if(el.contentEditable!=='plaintext-only')el.contentEditable='true';
     el.focus({preventScroll:true});
     const s=d.getSelection(),r=e&&(d.caretRangeFromPoint?.(e.clientX,e.clientY));
     if(r&&el.contains(r.startContainer)){s.removeAllRanges();s.addRange(r)}else{s.selectAllChildren(el);s.collapseToEnd()}
     const end=()=>{el.removeEventListener('blur',end);el.removeAttribute('contenteditable');this.sig.set(this.keyOf(el),'');done()};
     el.addEventListener('blur',end);
-    el.addEventListener('keydown',x=>{x.stopPropagation();if(x.key==='Enter'||x.key==='Escape'){x.preventDefault();el.blur()}});
-    el.addEventListener('input',()=>{let v=el.textContent.replace(/\s/g,' ');if(v.length>max){v=v.slice(0,max);el.textContent=v;s.selectAllChildren(el);s.collapseToEnd()}input(v)});
+    el.addEventListener('keydown',x=>{x.stopPropagation();if(x.key==='Enter'&&!many||x.key==='Escape'){x.preventDefault();el.blur()}});
+    el.addEventListener('input',()=>{let v=el.textContent.replace(many?/[^\S\n]/g:/\s/g,' ');if(v.length>max){v=v.slice(0,max);el.textContent=v;s.selectAllChildren(el);s.collapseToEnd()}input(v)});
   }
 }})();

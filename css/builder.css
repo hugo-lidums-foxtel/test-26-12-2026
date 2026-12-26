@@ -95,6 +95,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 #side h3+.f{margin-top:0}#side h3+.size{margin-top:0}
 .pickd{display:flex;align-items:center;gap:14px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--raise);text-align:left}.pickd:hover{background:var(--over)}.pickd img{width:62px;height:80px;object-fit:cover;object-position:top;border-radius:6px}
 .pickd small,.pickd b,.pickd u{display:block}.pickd small{color:var(--sub);font-size:13px}.pickd b{font-size:15px;line-height:1.3;margin:1px 0 7px}.pickd u{color:var(--blue);font-size:13px;font-weight:600;text-decoration:none}
+.mail{padding:12px 14px;border-radius:10px;background:var(--raise);line-height:1.4}.mail b,.mail span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mail b+b{font-weight:500}.mail span{color:var(--sub);font-size:13px}
 .slots{display:grid;gap:6px;margin-top:12px}.slots li{position:relative;display:flex;align-items:center;border-radius:var(--r);background:var(--raise)}.slots li:hover{background:var(--over)}
 .slots .btn{margin-right:5px}.slot{flex:1;display:flex;align-items:center;gap:11px;padding:6px;border:0;border-radius:var(--r);background:none;text-align:left}
 .slot img,.slot .none{width:32px;height:46px;border-radius:5px;object-fit:cover;flex:none}.slot .none{display:grid;place-items:center;border:1.500px dashed var(--edge);color:var(--sub)}
@@ -114,7 +115,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 /* add a section */
 #adder{position:fixed;inset:auto;width:400px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);margin:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:var(--pop);overflow:auto}
 #adder h3{padding:0 4px 10px;font-size:15px}#adder .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#adder button{padding:10px 6px;border:0;border-radius:var(--r);background:var(--raise);line-height:1.3}#adder button:hover{background:var(--over)}#adder b,#adder small{display:block;font-size:13px}#adder b{margin-top:5px;font-weight:600}#adder small{color:var(--sub)}#adder .lay{color:var(--sub)}
+#adder .grid+h3{padding-top:14px}#adder button{padding:10px 6px;border:0;border-radius:var(--r);background:var(--raise);line-height:1.3}#adder button:hover{background:var(--over)}#adder b,#adder small{display:block;font-size:13px}#adder b{margin-top:5px;font-weight:600}#adder small{color:var(--sub)}#adder .lay{color:var(--sub)}
 
 /* dialogs */
 dialog{border:0;border-radius:14px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--panel);color:var(--ink);box-shadow:var(--pop)}

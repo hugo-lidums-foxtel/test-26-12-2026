@@ -1,18 +1,19 @@
 // The editor: sections on the left, the live email in the middle, settings for the selected section on the right.
 {
 const $=i=>document.getElementById(i), B=window.BLOCKS, M=window.EMAIL;
-const {esc,SRC,SHOW,TEMPLATES,ICON,mkRow,heroOf,rowOf,headOf,nOf,opt,slots,plain,goodLink,canon,tidy,str,sampled,logoAt}=M;
+const {esc,SRC,SHOW,TEMPLATES,ICON,mkRow,heroOf,rowOf,headOf,nOf,heroN,pairOf,opt,slots,plain,goodLink,canon,tidy,str,sampled,logoAt}=M;
 let st=M.fromTemplate(TEMPLATES[0]), name='', cur=null, tab=1, tabs={}, fresh='', hist=[], fut=[], dev='desktop', person='full', html='', job=0, sel='hero', size=0;
 
 /* ---- small parts ---- */
 const P={undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',x:'M6 6l12 12M18 6L6 18',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',prev:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14',
  copy:'M9 9h11v11H9zM5 15H4V4h11v1',bin:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',desk:'M3 5h18v11H3zM9 20h6M12 16v4',phone:'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',both:'M3 5h12v10H3zM6 19h6M17 8h4v11h-4z',
- grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',warn:'M12 4l9 16H3zM12 10v4M12 17h.01',reset:'M4 5v5h5M4.6 10A8 8 0 1112 20',logo:'M4 6h16v5H4zM4 15h9',foot:'M4 5h16M4 14h16v5H4z',tick:'M5 12l5 5 9-10'};
+ grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',warn:'M12 4l9 16H3zM12 10v4M12 17h.01',reset:'M4 5v5h5M4.6 10A8 8 0 1112 20',logo:'M4 6h16v5H4zM4 15h9',foot:'M4 5h16M4 14h16v5H4z',tick:'M5 12l5 5 9-10',mail:'M3 6h18v12H3zM3 7l9 7 9-7'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
 const lay=id=>`<svg class="lay" viewBox="0 0 38 38" aria-hidden="true">${ICON[id]}</svg>`;
 const put=(el,h)=>{if(el.dataset.h===h)return;const f=el.contains(document.activeElement)?document.activeElement.id:'';el.dataset.h=h;el.innerHTML=h;if(f)$(f)?.focus({preventScroll:true})};
 const press=(box,v)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
-const rowBy=k=>st.rows.find(r=>'r'+r.id===k), rowName=r=>r.layout==='btn'?r.text||'Button':r.on===false?rowOf(r.layout).name:r.title||SRC[r.src].title;
+const rowBy=k=>st.rows.find(r=>'r'+r.id===k), rowName=r=>r.layout==='btn'?r.text||'Button':r.layout==='text'?r.title||str(r.body,60)||'Text':r.on===false?rowOf(r.layout).name:r.title||SRC[r.src].title;
+const live=(list,now)=>list.filter(x=>!x.old||x.id===now);          // what the pickers offer: retired designs only show where one is in use
 const sw=(id,label,on)=>`<label class="sw"><span>${label}</span><input type="checkbox" role="switch" id="${id}" data-c="${id}"${on?' checked':''}></label>`;
 const field=(id,label,v,max,ph='',area)=>`<label class="f"><span>${label}</span>${area?`<textarea id="${id}" data-f="${id}" maxlength="${max}" rows="4" placeholder="${esc(ph)}">${esc(v)}</textarea>`:`<input id="${id}" data-f="${id}" maxlength="${max}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(v)}">`}</label>`;
 const slider=(id,label,v,set)=>`<div class="size"><label for="${id}">${label}</label>${set?`<button class="link" data-reset="${id}" aria-label="Reset ${label.toLowerCase()}">Reset</button>`:''}<output id="${id}.o">${v}</output><input type="range" id="${id}" data-z="${id}" min="12" max="72" step="1" value="${v}" style="--p:${(v-12)/60*100}%"></div>`;
@@ -43,7 +44,7 @@ function fit(){
   const bs=boards(),room=$('canvas').clientWidth-(innerWidth<900?24:72)-(bs.length-1)*36;if(room<=0)return;
   const k=Math.min(1,room/bs.reduce((n,b)=>n+b.w,0));bs.forEach(b=>b.size(k));rings();
 }
-const LABEL=k=>k==='logo'?'Logo bar':k==='hero'?'Hero':k==='foot'?'Footer':rowBy(k)?(rowBy(k).layout==='btn'?'Button':rowOf(rowBy(k).layout).name):'';
+const LABEL=k=>k==='logo'?'Logo bar':k==='hero'?'Hero':k==='foot'?'Footer':rowBy(k)?(rowBy(k).layout==='btn'?'Button':rowBy(k).layout==='text'?'Text':rowOf(rowBy(k).layout).name):'';
 function rings(){
   boards().forEach((b,n)=>{
     const gap=k=>rowBy(k)?20*b.k:0, box=k=>{const r=b.rect(k);if(r)r.y+=gap(k);return r}, place=(el,r)=>{el.hidden=!r;if(r)el.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`};
@@ -58,18 +59,19 @@ function rings(){
   });
 }
 $('boards').addEventListener('click',e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t)return TOOL[t]();if(e.target.closest('.plus'))openAdd(e.target.closest('.plus'),sel==='hero'?0:st.rows.indexOf(rowBy(sel))+1)});
-const step=d=>{const a=B.heroes,i=a.findIndex(h=>h.id===st.hero);change(()=>M.setHero(st,a[(i+d+a.length)%a.length].id))};
+const step=d=>{const a=live(B.heroes,st.hero),i=a.findIndex(h=>h.id===st.hero);change(()=>M.setHero(st,a[(i+d+a.length)%a.length].id))};
 const swap=(i,j)=>change(()=>{const [r]=st.rows.splice(i,1);st.rows.splice(j,0,r)});
 const TOOL={prev:()=>step(-1),next:()=>step(1),all:()=>openHeroes(),unbar:()=>change(()=>{M.matchLogo(st);sel='hero'}),
   up:()=>{const i=st.rows.indexOf(rowBy(sel));if(i>0)swap(i,i-1)},down:()=>{const i=st.rows.indexOf(rowBy(sel));if(i<st.rows.length-1)swap(i,i+1)},
   dup:()=>{if(st.rows.length<8)change(()=>{const i=st.rows.indexOf(rowBy(sel)),r=JSON.parse(JSON.stringify(st.rows[i]));r.id=mkRow(['btn']).id;st.rows.splice(i+1,0,r);sel='r'+r.id})},
   del:()=>{const r=rowBy(sel);if(!r)return;const n=rowName(r);change(()=>{const i=st.rows.indexOf(r);st.rows.splice(i,1);sel=st.rows[Math.min(i,st.rows.length-1)]?'r'+st.rows[Math.min(i,st.rows.length-1)].id:'hero'});toast(`“${n}” deleted`,'Undo',undo)}};
-const LIMIT={hline:60,'hdr.text':60,hcta:30,'p.promo':80,'p.syn':300};
+const LIMIT={hline:60,'hdr.text':60,hcta:30,body:500,'p.promo':80,'p.syn':300}, many=k=>/(^|\.)body$/.test(k);   // many: can run over several lines
+const limit=(k,o)=>LIMIT[k]||(many(k)?500:k.endsWith('.cta')?30:k.endsWith('.title')&&o.layout!=='text'?50:60);
 function type(b,el,e){
   const k=el.dataset.e,[o,p]=at(k);if(!o)return;
-  const raw=o[p]||(k==='hline'?heroOf(st.hero).headline:el.textContent);
+  const raw=o[p]||(k==='hline'?heroOf(st.hero).headline:'ph' in el.dataset?'':el.textContent);
   editing=k;rings();
-  b.edit(el,raw,LIMIT[k]||(k.endsWith('.title')?50:60),e,{input:v=>change(()=>o[p]=v,k),done:()=>{editing='';change.key=0;render();draw()}});
+  b.edit(el,raw,limit(k,o),e,{many:many(k),input:v=>change(()=>o[p]=v,k),done:()=>{editing='';change.key=0;render();draw()}});
 }
 function pick(k,scroll=true){
   if(sel!==k){sel=k;draw();$('side').scrollTop=0}
@@ -85,24 +87,37 @@ async function render(){
 /* ---- left: sections ---- */
 const WHERE={hero:'On the hero',bar:'In a bar above the hero',both:'Shown twice',none:'Not shown'};
 function outline(){
-  const h=heroOf(st.hero),at=logoAt(st),n=M.gaps(st);
+  const h=heroOf(st.hero),at=logoAt(st),n=M.gaps(st),pre=$('mailPre');
+  if(pre)pre.textContent=(st.pre.trim()||M.autoPre(st)).replace(/\{name\}/gi,'Hugo');
   const li=(k,icon,title,note,warn,row)=>`<li data-k="${k}"${row?' draggable="true"':''}><button id="l_${k}" class="layer" aria-current="${sel===k||k==='logo'&&sel==='logo'}">${icon}<span><b>${esc(title)}</b><small${warn?' class="warn"':''}>${note}</small></span>${row?`<i class="grip">${ic('grip')}</i>`:''}</button></li>`;
   const empty=k=>n.filter(x=>x.startsWith(k+'-')).length, says=(k,t)=>empty(k)?`${empty(k)} empty ${empty(k)>1?'frames':'frame'}`:t;
-  put($('layers'),li('logo',`<span class="pic brand"><img src="img/logo.png" alt=""></span>`,'Logo',WHERE[at],at==='both')
+  put($('layers'),li('inbox',`<span class="pic">${ic('mail')}</span>`,'Inbox preview',st.pre.trim()?esc(st.pre):'Set automatically')
+   +li('logo',`<span class="pic brand"><img src="img/logo.png" alt=""></span>`,'Logo',WHERE[at],at==='both')
    +li('hero',`<img class="pic" src="${IMG[`hero_${h.id}.jpg`]}" alt="">`,'Hero',says('h',h.name),empty('h'))
-   +st.rows.map(r=>li('r'+r.id,`<span class="pic">${lay(r.layout)}</span>`,rowName(r),r.layout==='btn'?'Button':says('r'+r.id,rowOf(r.layout).name),empty('r'+r.id),1)).join('')
+   +st.rows.map(r=>li('r'+r.id,`<span class="pic">${lay(r.layout)}</span>`,rowName(r),r.layout==='btn'?'Button':r.layout==='text'?(M.wordy(r)?'Text':'Empty, won’t be sent'):says('r'+r.id,rowOf(r.layout).name),r.layout==='text'?!M.wordy(r):empty('r'+r.id),1)).join('')
    +li('foot',`<span class="pic">${ic('foot')}</span>`,'Footer','Links and legal text'));
   $('add').disabled=st.rows.length>=8;$('add').title=st.rows.length>=8?'8 sections is the most':'';
-  press($('theme'),h.light?st.theme:'dark');$('theme').querySelector('[data-v=light]').disabled=!h.light;
+  press($('theme'),opt.theme(st));$('theme').querySelector('[data-v=light]').disabled=!h.light;
   $('themeHint').textContent=h.light?'':`${h.name} blends into a dark page, so White is off.`;
 }
 
 /* ---- right: settings for whatever is selected ---- */
+const BG={plain:'Plain',gradient:'Gradient'}, SIDES={left:'Left',center:'Centre'};
+const wordTip='<p class="hint">Type {name} for the person’s first name. If BINGE doesn’t have it, they see “you”.</p>';
+const badLink=v=>v?.trim()&&!goodLink(v)?`<p class="flag">${ic('warn')}<span>Start the link with https://. Until then it goes to the BINGE home page.</span></p>`:'';
+function words(h,hl){                                              // settings for the text-first hero
+  const art=st.art===true;
+  return group('Headline',hl?field('hline','Wording',st.hline,60)+slider('hs','Size',opt.hs(st),st.hs!=null):'',flip('hlOn','headline',hl))
+    +group('Message',field('body','Wording',st.body,500,'What’s new, and why it’s worth a look',1)+wordTip)
+    +group('Button',st.hbtn?field('hcta','Text',st.hcta,30,art&&!st.hlink.trim()?'Watch now':'Explore BINGE')+field('hlink','Link',st.hlink,400,art?'The title below':'BINGE home page')+badLink(st.hlink):'',flip('hbtn','button',st.hbtn))
+    +group('Artwork',art?source('hsrc',st.hsrc)+(st.hsrc==='mine'?titles(st.picks,1,'h'):''):'<p class="hint">Show one title under the words.</p>',flip('art','artwork',art))
+    +group('Style',segs('align','Align',SIDES,st.align)+segs('hbg','Background',BG,opt.bg(st)));
+}
 const mini=k=>`<svg viewBox="0 0 72 52" aria-hidden="true"><rect x=".5" y=".5" width="71" height="51" rx="5" class="pg"/>${k==='bar'?'<path d="M1 12V6a5 5 0 015-5h60a5 5 0 015 5v6z" class="br"/><rect x="7" y="4.500" width="16" height="4" rx="1" class="lg"/><rect x="7" y="18" width="58" height="20" rx="2" class="im"/>':`${k==='hero'?'<rect x="7" y="7" width="16" height="4" rx="1" class="lg"/>':''}<rect x="7" y="${k==='hero'?16:7}" width="58" height="${k==='hero'?22:31}" rx="2" class="im"/>`}<rect x="7" y="43" width="26" height="3" rx="1.500" class="tx"/></svg>`;
 const MARK={white:'Wordmark',colour:'Wordmark',tile:'Tile'};
 const PANEL={
   logo(){
-    const h=heroOf(st.hero),at=logoAt(st),pr=h.pair,bar=headOf(st.hdr.id);
+    const h=heroOf(st.hero),at=logoAt(st),pr=pairOf(st),bar=headOf(st.hdr.id);
     let x=group('Placement',`${sw('auto',`Match the hero automatically`,st.auto===true)}
       ${at==='both'?`<p class="flag">${ic('warn')}<span>The logo appears twice: in the bar and on the hero. Choose one below.</span></p>`:''}
       <div class="opts" role="group" aria-label="Logo placement">${[['hero','On the hero'],['bar','Bar above'],['none','No logo']].map(([k,n])=>`<button id="pl_${k}" data-place="${k}" aria-pressed="${at===k}">${mini(k)}<b>${n}</b></button>`).join('')}</div>
@@ -118,21 +133,28 @@ const PANEL={
     return ['Logo',WHERE[at],x];
   },
   hero(){
-    const h=heroOf(st.hero),i=B.heroes.indexOf(h),hl=opt.hl(st),p=st.hsrc==='mine'&&st.picks?.[0];
+    const h=heroOf(st.hero),all=B.heroes.filter(x=>!x.old),i=all.indexOf(h),hl=opt.hl(st),p=st.hsrc==='mine'&&st.picks?.[0];
     return ['Hero',`HERO-${h.id}`,
-      `<section class="now"><button id="allHeroes" class="pickd"><img src="${IMG[`hero_${h.id}.jpg`]}" alt=""><span><small>Design ${i+1} of ${B.heroes.length}</small><b>${h.name}</b><u>See all designs</u></span></button></section>`
-      +group(h.n>1?'Titles':'Title',source('hsrc',st.hsrc)+(st.hsrc==='mine'?titles(st.picks,h.n,'h'):''))
+      `<section class="now"><button id="allHeroes" class="pickd"><img src="${IMG[`hero_${h.id}.jpg`]}" alt=""><span><small>${h.old?'No longer offered':`Design ${i+1} of ${all.length}`}</small><b>${h.name}</b><u>See all designs</u></span></button></section>`
+      +(h.text?words(h,hl):group(h.n>1?'Titles':'Title',source('hsrc',st.hsrc)+(st.hsrc==='mine'?titles(st.picks,h.n,'h'):''))
       +group('Headline',hl?field('hline','Wording',st.hline,60)+nameTip+slider('hs','Size',opt.hs(st),st.hs!=null):'',flip('hlOn','headline',hl))
       +group('Details',chips('show',Object.keys(SHOW),opt.show(st))+slider('ts','Title size',opt.ts(st),st.ts!=null)
         +(p&&opt.show(st).includes('promo')?field('p.promo','Editorial line',p.promo||'',80,'None'):'')+(p&&opt.show(st).includes('desc')?field('p.syn','Description',p.syn||'',300,'None',1):'')+field('hcta','Button text',st.hcta,30,'Watch now'))
+        +(h.bgs?group('Background',segs('hbg','Background',BG,opt.bg(st)).replace('<span>Background</span>','')):''))
       +group('Logo',`<button class="jump" id="toLogo"><span>${WHERE[logoAt(st)]}</span>${ic('next')}</button>`)];
   },
+  inbox:()=>['Inbox preview','',group('Preview text',`<div class="mail"><b>BINGE</b><b>Your subject line</b><span id="mailPre">${esc((st.pre.trim()||M.autoPre(st)).replace(/\{name\}/gi,'Hugo'))}</span></div>`
+    +field('pre','Wording',st.pre,140,'Set automatically')+`<p class="hint">Shown after the subject line in most inboxes. Keep the important part in the first 40 characters. Leave it empty and it’s written from the hero.</p>`)
+    +group('Subject line','<p class="hint">Write the subject line in Braze, when you set up the campaign.</p>')],
   row(r){
     const i='r'+r.id;
-    if(r.layout==='btn')return ['Button','',group('Button',field(i+'.text','Text',r.text,60,'See everything on BINGE')+field(i+'.link','Link',r.link,400,'BINGE home page')+(r.link&&!goodLink(r.link)?`<p class="flag">${ic('warn')}<span>Start the link with https://. Until then it goes to the BINGE home page.</span></p>`:''))
+    if(r.layout==='text')return ['Text','',group('Words',field(i+'.title','Heading',r.title,60)+slider(i+'.size','Heading size',opt.rs(r),r.size!=null)+field(i+'.body','Message',r.body,500,'',1)+wordTip)
+      +group('Button',r.btn?field(i+'.cta','Text',r.cta,30,'Explore BINGE')+field(i+'.link','Link',r.link,400,'BINGE home page')+badLink(r.link):'',flip(i+'.btn','button',r.btn))
+      +group('Style',segs(i+'.align','Align',SIDES,r.align)+segs(i+'.look','Background',B.TEXTLOOKS,r.look))];
+    if(r.layout==='btn')return ['Button','',group('Button',field(i+'.text','Text',r.text,60,'See everything on BINGE')+field(i+'.link','Link',r.link,400,'BINGE home page')+badLink(r.link))
       +group('Style',`<div class="looks" role="group" aria-label="Button style">${Object.entries(B.LOOKS).map(([k,n])=>`<button id="${i}.look_${k}" data-s="${i}.look" data-v="${k}" aria-pressed="${k===r.look}" class="lk-${k}">${n}</button>`).join('')}</div>`)];
     const L=rowOf(r.layout);
-    return ['Titles',`ROW-${L.id}`,group('Layout',`<div class="lays" role="group" aria-label="Layout">${B.rows.map(x=>`<button id="${i}_l${x.id}" data-l="${x.id}" aria-pressed="${x.id===r.layout}" aria-label="${x.name}, ${x.n} ${x.n>1?'titles':'title'}" title="${x.name}">${lay(x.id)}</button>`).join('')}</div>`,`<small>${L.name}</small>`)
+    return ['Titles',`ROW-${L.id}`,group('Layout',`<div class="lays" role="group" aria-label="Layout">${live(B.rows,r.layout).map(x=>`<button id="${i}_l${x.id}" data-l="${x.id}" aria-pressed="${x.id===r.layout}" aria-label="${x.name}, ${x.n} ${x.n>1?'titles':'title'}" title="${x.name}">${lay(x.id)}</button>`).join('')}</div>`,`<small>${L.name}</small>`)
       +group(L.n>1?'Titles':'Title',source(i+'.src',r.src)+(r.src==='mine'?titles(r.picks,L.n,i):''))
       +group('Heading',r.on!==false?field(i+'.title','Wording',r.title,50)+slider(i+'.size','Size',opt.rs(r),r.size!=null):'',flip(i+'.on','heading',r.on!==false))
       +group('Details',chips(i+'.show',L.can,opt.rshow(r)))];
@@ -185,14 +207,14 @@ addEventListener('keydown',keys);
 const S=$('side');
 S.addEventListener('input',e=>{
   const k=e.target.dataset.f,z=e.target.dataset.z;
-  if(k){const [o,p]=at(k);if(o)change(()=>{const v=e.target.value.replace(/\s/g,' ');if(k[0]==='p'&&k[1]==='.')st.picks=[{...st.picks[0],[p]:v},...st.picks.slice(1)];else o[p]=v},k)}
+  if(k){const [o,p]=at(k);if(o)change(()=>{const v=e.target.value.replace(many(k)?/[^\S\n]/g:/\s/g,' ');if(k[0]==='p'&&k[1]==='.')st.picks=[{...st.picks[0],[p]:v},...st.picks.slice(1)];else o[p]=v},k)}
   if(z){const [o,p]=at(z),v=+e.target.value;$(z+'.o').textContent=v;e.target.style.setProperty('--p',(v-12)/60*100+'%');if(o)change(()=>o[p]=v,z)}
 });
 S.addEventListener('change',e=>{
   const t=e.target,k=t.dataset.c;
   if(t.dataset.f||t.dataset.z){change.key=0;side();return}
   if(t.dataset.src){const v=t.value;change(()=>{
-    if(t.id==='hsrc'){const h=heroOf(st.hero),auto=[h.headline,...Object.values(SRC).map(s=>s.title)];if(auto.includes(st.hline))st.hline=v==='for_you'||v==='mine'?h.headline:SRC[v].title;st.hsrc=v}
+    if(t.id==='hsrc'){const h=heroOf(st.hero),auto=[h.headline,...Object.values(SRC).map(s=>s.title)];if(!h.text&&auto.includes(st.hline))st.hline=v==='for_you'||v==='mine'?h.headline:SRC[v].title;st.hsrc=v}
     else{const [r]=at(t.id);if(!r.title||Object.values(SRC).some(s=>s.title===r.title))r.title=SRC[v].title;r.src=v}});return}
   if(!k)return;const on=t.checked,s=k.match(/^(?:(r\d+)\.)?show\.(\w+)$/);
   change(()=>{
@@ -206,9 +228,9 @@ S.addEventListener('click',e=>{
   if(d.slot)return find(d.slot);
   if(d.clear)return setPick(d.clear,null);
   if(d.reset){const [o,p]=at(d.reset);return change(()=>o[p]=null)}
-  if(d.s){const [o,p]=at(d.s);return change(()=>{o[p]=d.v;if(p==='logo'||p==='mark')st.auto=false})}
+  if(d.s){const [o,p]=at(d.s);return change(()=>{o[p]=d.v;if(p==='logo'||p==='mark')st.auto=false;if(d.s==='align'&&st.auto)M.matchLogo(st)})}
   if(d.l){const r=rowBy(sel);return change(()=>{const old=rowOf(r.layout),nw=rowOf(d.l);if(r.title===(old.title||SRC[r.src].title))r.title=nw.title||SRC[r.src].title;r.layout=nw.id;r.show=null})}
-  if(d.place)return change(()=>{st.auto=false;const pr=heroOf(st.hero).pair;if(d.place==='hero'){st.hdr.id='none';if(st.logo==='none')st.logo=pr.place}else if(d.place==='bar'){st.logo='none';if(st.hdr.id==='none')st.hdr.id=pr.bar}else{st.logo='none';st.hdr.id='none'}});
+  if(d.place)return change(()=>{st.auto=false;const pr=pairOf(st);if(d.place==='hero'){st.hdr.id='none';if(st.logo==='none')st.logo=pr.place}else if(d.place==='bar'){st.logo='none';if(st.hdr.id==='none')st.hdr.id=pr.bar}else{st.logo='none';st.hdr.id='none'}});
   if(d.hd)return change(()=>{st.auto=false;st.logo='none';const nw=headOf(d.hd),a=st.hdr;a.size=null;if(nw.field){if(nw.big&&a.text==='For {name}')a.text='Top picks for {name}';else if(!nw.big&&a.text==='Top picks for {name}')a.text='For {name}'}a.id=nw.id});
   if(b.id==='allHeroes')openHeroes();if(b.id==='toLogo')pick('logo');
 });
@@ -229,29 +251,29 @@ $('theme').onclick=e=>{const v=e.target.dataset.v;if(v)change(()=>st.theme=v)};
 
 /* ---- add a section ---- */
 let addAt=0;
-$('adder').innerHTML=`<h3>Add a section</h3><div class="grid">${B.rows.map(r=>`<button data-add="${r.id}">${lay(r.id)}<b>${r.name}</b><small>${r.n} ${r.n>1?'titles':'title'}</small></button>`).join('')}<button data-add="btn">${lay('btn')}<b>Button</b><small>Full width</small></button></div>`;
+$('adder').innerHTML=`<h3>Add titles</h3><div class="grid">${live(B.rows).map(r=>`<button data-add="${r.id}">${lay(r.id)}<b>${r.name}</b><small>${r.n} ${r.n>1?'titles':'title'}</small></button>`).join('')}</div><h3>Add words</h3><div class="grid"><button data-add="text">${lay('text')}<b>Text</b><small>Heading, message</small></button><button data-add="btn">${lay('btn')}<b>Button</b><small>Full width</small></button></div>`;
 function openAdd(from,i){
   addAt=i;const p=$('adder');p.showPopover();const r=from.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
   const beside=from===$('add')&&innerWidth>=900;p.style.left=beside?r.right+20+'px':Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';p.style.top=beside?Math.max(68,Math.min(innerHeight-h-12,r.top-60))+'px':Math.max(12,Math.min(innerHeight-h-12,r.bottom+8+h>innerHeight?r.top-h-8:r.bottom+8))+'px';p.querySelector('button').focus();
 }
 $('add').onclick=()=>{const i=st.rows.indexOf(rowBy(sel));openAdd($('add'),i>=0&&st.rows[i].layout!=='btn'?i+1:st.rows.at(-1)?.layout==='btn'?st.rows.length-1:st.rows.length)};
-$('adder').onclick=e=>{const id=e.target.closest('[data-add]')?.dataset.add;if(!id||st.rows.length>=8)return;$('adder').hidePopover();change(()=>{const r=mkRow(id==='btn'?['btn']:[id,'mine']);st.rows.splice(addAt,0,r);sel='r'+r.id});setTimeout(()=>pick(sel),220)};
+$('adder').onclick=e=>{const id=e.target.closest('[data-add]')?.dataset.add;if(!id||st.rows.length>=8)return;$('adder').hidePopover();change(()=>{const r=mkRow(id==='btn'||id==='text'?[id]:[id,'mine']);st.rows.splice(addAt,0,r);sel='r'+r.id});setTimeout(()=>pick(sel),220)};
 
 /* ---- galleries ---- */
 const head=(id,t,note)=>`<div class="dh"><div><h2 id="${id}" tabindex="-1" autofocus>${t}</h2>${note?`<p>${note}</p>`:''}</div><button class="btn quiet icon" data-close aria-label="Close">${ic('x')}</button></div>`;
 const copyOfSt=()=>JSON.parse(JSON.stringify(st));
 function openHeroes(){
   const d=$('gallery'),any=M.slots(st.picks,1)[0];
-  d.innerHTML=head('galT','Choose a hero',any?'Each design is shown with your title and its best logo placement.':'Shown with sample titles. Each one has its best logo placement.')+`<div class="cards">${B.heroes.map(h=>card('data-hero',h.id,h.name,h.n>1?`${h.n} titles`:'1 title',h.id===st.hero)).join('')}</div>`;
+  d.innerHTML=head('galT','Choose a hero',any?'Each design is shown with your title and its best logo placement.':'Shown with sample titles. Each one has its best logo placement.')+`<div class="cards">${live(B.heroes,st.hero).map(h=>card('data-hero',h.id,h.name,h.old?'No longer offered':h.text?'Words first, artwork optional':h.n>1?`${h.n} titles`:'1 title',h.id===st.hero)).join('')}</div>`;
   d.showModal();const all=[...st.picks,...st.rows.flatMap(r=>r.picks||[])].filter(Boolean);
-  thumbs(d,(id,i)=>{const s=M.setHero(copyOfSt(),id),n=heroOf(id).n,own=[...new Map([...s.picks.filter(Boolean),...all].map(p=>[p.id,p])).values()];s.hsrc='mine';s.picks=any?own.slice(0,n):[];s.rows=[];return sampled(s,any?3:i*2)});
+  thumbs(d,(id,i)=>{const s=M.setHero(copyOfSt(),id),n=heroN(s),own=[...new Map([...s.picks.filter(Boolean),...all].map(p=>[p.id,p])).values()];s.hsrc='mine';s.picks=any?own.slice(0,n):[];s.rows=[];return sampled(s,any?3:i*2)});
 }
 $('gallery').onclick=e=>{const id=e.target.closest('[data-hero]')?.dataset.hero;if(!id)return;$('gallery').close();sel='hero';change(()=>M.setHero(st,id));draw();pick('hero')};
 function openLibrary(){
   const d=$('lib'),all=[...docs].sort((a,b)=>b[1].updated-a[1].updated);
   d.innerHTML=head('libT','Designs')+`<div class="scroll">${all.length?`<h3>Saved in this browser</h3><div class="cards">${all.map(([id,x])=>`<div class="saved">${card('data-open',id,x.name,when(x.updated),cur?.id===id)}<span class="acts"><button class="btn quiet icon" data-dup="${id}" aria-label="Duplicate ${esc(x.name)}" title="Duplicate">${ic('copy')}</button><button class="btn quiet icon" data-del="${id}" aria-label="Delete ${esc(x.name)}" title="Delete">${ic('bin')}</button></span></div>`).join('')}</div>`:''}<h3>Start from a template</h3><div class="cards">${TEMPLATES.map((t,i)=>card('data-tpl',i,t.name,t.note)).join('')}</div></div>`;
   if(!d.open)d.showModal();
-  d.querySelectorAll('.cards').forEach(c=>thumbs(c,(id,i)=>docs.has(id)?sampled(docs.get(id).st,i):sampled(M.fromTemplate(TEMPLATES[id]),[3,9,6,8,1,0,2,4][id])));
+  d.querySelectorAll('.cards').forEach(c=>thumbs(c,(id,i)=>docs.has(id)?sampled(docs.get(id).st,i):sampled(M.fromTemplate(TEMPLATES[id]),[3,9,6,8,1,0,2,4,5][id])));
 }
 $('library').onclick=openLibrary;
 $('lib').onclick=async e=>{
@@ -265,7 +287,7 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if
 /* ---- the title picker ---- */
 function spot(key){                                               // 'h-0' or 'r12-2'
   const [w,i]=key.split('-'),row=w==='h'?null:rowBy(w);if(w!=='h'&&!row)return null;
-  const own=row||st;own.picks??=[];return {where:w,i:+i,own,n:row?nOf(row):heroOf(st.hero).n,name:row?(row.title||'Titles'):'Hero'};
+  const own=row||st;own.picks??=[];return {where:w,i:+i,own,n:row?nOf(row):heroN(st),name:row?(row.title||'Titles'):'Hero'};
 }
 const place=(key,p)=>{const s=spot(key);if(!s)return;const a=slots(s.own.picks,Math.max(s.n,s.own.picks.length));a[s.i]=p;s.own.picks=a};
 const setPick=(key,p)=>change(()=>place(key,p));
@@ -282,10 +304,10 @@ async function details(id){                                       // search resu
   if(!usable(x)||!x.Article?.Id)throw new Error('incomplete');const h=x.HeroImage||{};
   return {id,title:plain(x.Title),type:x.Type,link:`https://binge.com.au/en-AU/${x.Type==='Movie'?'movie-detail':'show-detail'}/watch/ArticleId:${encodeURIComponent(x.Article.Id)}/${encodeURIComponent(id)}`,poster:PIC(x.PortraitImage.Id,420,630),tile:PIC(x.Image.Id,1104,621),land:PIC(h.Landscape,1400,788),mob:PIC(h.Potrait_Mobile,750,980),syn:plain(x.ShortSynopsis||x.Synopsis||x.LongSynopsis).slice(0,300),cls:plain(x.Classification).replace(/ /g,''),genre:plain(x.PrimaryGenre),promo:plain(x.EditorialLabel).slice(0,80),c1:hex(x.ColourThemeMain)};
 }
-const inUse=()=>new Set([...(st.hsrc==='mine'?slots(st.picks,heroOf(st.hero).n):[]),...st.rows.flatMap(r=>r.src==='mine'?slots(r.picks,nOf(r)):[])].filter(Boolean).map(p=>p.id));
+const inUse=()=>new Set([...(st.hsrc==='mine'?slots(st.picks,heroN(st)):[]),...st.rows.flatMap(r=>r.src==='mine'?slots(r.picks,nOf(r)):[])].filter(Boolean).map(p=>p.id));
 function strip(){                                                 // every frame in the email, so you can see where you are and jump about
   const part=(w,n,picks,t)=>`<div class="fr"><small>${esc(t)}</small><div>${slots(picks,n).map((p,i)=>`<button data-go="${w}-${i}" aria-current="${slot===w+'-'+i}" aria-label="${esc(t)}, frame ${i+1}: ${p?esc(p.title):'empty'}">${p?`<img src="${esc(p.poster)}" alt="">`:ic('plus')}</button>`).join('')}</div></div>`;
-  $('frames').innerHTML=(st.hsrc==='mine'?part('h',heroOf(st.hero).n,st.picks,'Hero'):'')+st.rows.filter(r=>r.src==='mine').map(r=>part('r'+r.id,nOf(r),r.picks,rowName(r))).join('');
+  $('frames').innerHTML=(st.hsrc==='mine'&&heroN(st)?part('h',heroN(st),st.picks,'Hero'):'')+st.rows.filter(r=>r.src==='mine').map(r=>part('r'+r.id,nOf(r),r.picks,rowName(r))).join('');
   $('frames').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'center'});
 }
 function find(key,keep){
@@ -346,7 +368,7 @@ $('code').onclick=()=>{$('html').textContent=html;$('source').showModal()};
 const showCode=()=>{$('html').textContent=html;if(!$('source').open)$('source').showModal();getSelection().selectAllChildren($('html'))};
 $('copy').onclick=$('copy2').onclick=async e=>{
   const h=heroOf(st.hero),left=M.gaps(st),first=left.find(k=>k.startsWith('h-'));
-  if(first){if(await ask('The hero isn’t finished',`${h.name} needs ${h.n===1?'a title':h.n+' titles'} before you can copy the HTML.`,[['go','Add a title']]))find(first);return}
+  if(first){if(await ask('The hero isn’t finished',`${h.name} needs ${heroN(st)===1?'a title':heroN(st)+' titles'} before you can copy the HTML.`,[['go','Add a title']]))find(first);return}
   if(left.length&&!await ask('Copy with empty frames?',`${left.length} empty ${left.length>1?'frames':'frame'} will be left out of the email.`,[['go','Copy anyway']]))return;
   html=M.build(st);let ok=true;try{await navigator.clipboard.writeText(html)}catch{showCode();try{ok=document.execCommand('copy')}catch{ok=false}}
   toast(ok?'HTML copied. The legal text in the footer is still a placeholder.':'Press ⌘C to copy the selected HTML.');
@@ -372,7 +394,7 @@ $('askB').onclick=e=>{const v=e.target.dataset.v;if(v!==undefined)$('ask').close
 $('ask').onclose=()=>{const f=askDone;askDone=null;f?.($('ask').returnValue)};
 async function work(fn){if(busy)return;busy=true;state();try{return await fn()}catch{toast('That didn’t save. The browser may be out of space for saved designs.')}finally{busy=false;state()}}
 async function write(){                                           // true once the design is stored
-  name=name.trim()||str(`${st.hsrc==='mine'&&st.picks?.[0]?.title||heroOf(st.hero).name}, ${new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short'})}`,80);
+  name=name.trim()||str(`${heroN(st)&&st.hsrc==='mine'&&st.picks?.[0]?.title||(heroOf(st.hero).text?str(st.hline,50).replace(/\s*\{name\}/gi,''):'')||heroOf(st.hero).name}, ${new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short'})}`,80);
   let old=null;
   if(cur){
     const s=await db.doc('designs/'+cur.id).get();old=s.exists?s.data():null;

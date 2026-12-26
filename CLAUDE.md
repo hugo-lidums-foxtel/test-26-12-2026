@@ -21,10 +21,16 @@ A static web page for building BINGE emails and copying the finished HTML into B
 - Header or hero: add an entry to `headers` or `heroes` in `js/blocks.js`, add its picture to `img/thumbs/`, and list that picture in `IMG` in `js/samples.js`.
 - Every hero also needs an entry in `PAIR` in `js/blocks.js`: where its logo goes, which logo styles stay readable on it, and which header bars suit it.
 - Row: add an entry to `rows` in `js/blocks.js` and an icon to `ICON` in `js/email.js`.
+- To retire a design, add `old:1` to its entry. It leaves the pickers, but saved designs that use it still open. Never delete an entry.
+- Before adding a design, check whether an existing one could do the job with another background. `bgs` lists the backgrounds a hero offers, default first.
+- HERO-20 is the text-first hero: words, a button and optional artwork. Use `heroN()` for the number of titles a hero needs, not `h.n`, and `pairOf()` for its logo and bars.
+- Text sections (`layout:'text'`) are drawn by `textRow()` in `js/blocks.js`. One with nothing in it is left out of the copied HTML.
 - IDs are permanent. Saved designs refer to them, so never rename or reuse one. Codes look like HERO-11, ROW-04, HEAD-02.
 - If you change the shape of saved state, update `canon()` and `tidy()` in `js/email.js` so older designs still open.
 
 ## Editor
+- Inbox preview sets the preview text (`pre`). When it is empty, the text comes from the hero. The subject line is written in Braze.
+- `theme:null` means as designed: white for the White feature hero, dark for the rest.
 - An email shows one BINGE logo at the top: on the hero (the default) or in a bar above it, never both.
 - `build(design, true)` marks blocks with `<!--@key-->` and editable text with `data-e`. Those marks are for the canvas only and must never reach the copied HTML.
 - After changing any `js` or `css` file, raise the `?v=` number in `index.html` so browsers fetch the new one.
@@ -40,6 +46,7 @@ A static web page for building BINGE emails and copying the finished HTML into B
 ## Design rules
 - Buttons are white on dark or coloured backgrounds, and dark on white.
 - Show colours are for accents and soft glows, not large flat blocks.
+- Text needs a contrast of at least 4.5:1 against what is behind it, whatever the show colour.
 - Fades should be long and gradual, with no visible edge.
 - Copy is plain and professional. No cliches, no gimmicks.
 - Use the existing colour sets (`DARK`, `LIGHT`, `GRAD`) and helpers in `js/blocks.js` before adding new ones.

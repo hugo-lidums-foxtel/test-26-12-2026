@@ -419,5 +419,6 @@ const IMG={
  "hero_11.jpg": "img/thumbs/hero_11.jpg",
  "hero_12.jpg": "img/thumbs/hero_12.jpg",
  "hero_13.jpg": "img/thumbs/hero_13.jpg",
- "hero_19.jpg": "img/thumbs/hero_19.jpg"
+ "hero_19.jpg": "img/thumbs/hero_19.jpg",
+ "hero_20.jpg": "img/thumbs/hero_20.jpg"
 };
